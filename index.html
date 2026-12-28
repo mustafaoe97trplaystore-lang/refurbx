@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RefurbX – Laptop-Ankauf &amp; Cooling</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070d19;
+      --bg-deep: #0b1322;
+      --card: #111b2e;
+      --card-hover: #162238;
+      --border: #25344d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-dark: #4f46e5;
+      --emerald: #10b981;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 82% 8%, rgba(99, 102, 241, 0.16), transparent 40%),
+        radial-gradient(circle at 14% 85%, rgba(16, 185, 129, 0.11), transparent 42%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .rfx-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .rfx-input {
+      width: 100%;
+      background: var(--bg-deep);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .rfx-input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.24);
+    }
+
+    .rfx-input:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .cond-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cond-card:hover {
+      border-color: #3d5278;
+      background: #0f192d;
+    }
+
+    .cond-card.selected {
+      border-color: var(--indigo);
+      background: rgba(99, 102, 241, 0.15);
+      box-shadow: 0 0 0 1px var(--indigo);
+    }
+
+    .pill-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-card:hover { border-color: #3d5278; }
+
+    .pill-card.checked {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .brand-glow {
+      color: var(--emerald);
+      text-shadow: 0 0 18px rgba(16, 185, 129, 0.5);
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(99, 102, 241, 0.22);
+      border-top-color: var(--emerald);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .fade-up { animation: fadeUp 0.32s ease forwards; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-scroll::-webkit-scrollbar { width: 6px; }
+    .modal-scroll::-webkit-scrollbar-track { background: #0b1322; border-radius: 99px; }
+    .modal-scroll::-webkit-scrollbar-thumb { background: #25344d; border-radius: 99px; }
+    .modal-scroll::-webkit-scrollbar-thumb:hover { background: #3b4f73; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="sticky top-0 z-50 bg-[#070d19]/90 backdrop-blur-md border-b border-[#25344d]/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <button type="button" id="logo-btn" class="flex items-center gap-3 text-left focus:outline-none group" aria-label="RefurbX – Ankauf & Cooling">
+        <svg class="w-11 h-11 flex-shrink-0 drop-shadow-[0_6px_14px_rgba(16,185,129,0.22)] transition-transform group-hover:scale-105" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="rfx-hex-grad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6366f1" />
+              <stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+            <linearGradient id="rfx-x-grad" x1="18" y1="18" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="55%" stop-color="#c7d2fe" />
+              <stop offset="100%" stop-color="#34d399" />
+            </linearGradient>
+          </defs>
+          <polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill="#0b1322" stroke="url(#rfx-hex-grad)" stroke-width="3.2" stroke-linejoin="round" />
+          <line x1="25" y1="11.5" x2="39" y2="11.5" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+          <line x1="25" y1="52.5" x2="39" y2="52.5" stroke="#10b981" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+          <path d="M21 20 L30 32 L21 44 H26.8 L32 36.2 L37.2 44 H43 L34 32 L43 20 H37.2 L32 27.8 L26.8 20 Z" fill="url(#rfx-x-grad)" />
+        </svg>
+        <div class="flex flex-col leading-none">
+          <span class="text-2xl font-black tracking-tight text-white">Refurb<span class="brand-glow">X</span></span>
+          <span class="text-[11px] font-bold tracking-[0.14em] text-slate-400 uppercase mt-1">Ankauf &amp; Cooling</span>
+        </div>
+      </button>
+
+      <nav class="flex bg-[#0b1322] border border-[#25344d] p-1 rounded-xl gap-1" aria-label="Hauptnavigation">
+        <button type="button" id="tab-buyback" class="px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-[#6366f1] text-white shadow-lg shadow-indigo-500/30">
+          Laptop verkaufen
+        </button>
+        <button type="button" id="tab-service" class="px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white">
+          Reinigung &amp; Cooling
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-9 pb-16 flex-1">
+
+    <!-- ================= TAB 1: LAPTOP VERKAUFEN ================= -->
+    <section id="view-buyback" class="fade-up">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <div class="flex flex-wrap justify-center gap-2.5 mb-4">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/35">
+            ✓ 12 Monate Gewährleistung
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-indigo-200 bg-indigo-500/15 border border-indigo-500/35">
+            Kostenloser DHL-Versand
+          </span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight mb-3">
+          Laptop verkaufen zum fairen Festpreis
+        </h1>
+        <p class="text-slate-400 text-base sm:text-lg">
+          Wähle Gerät, Zustand und Zubehör in drei einfachen Schritten. Deinen persönlichen Ankaufspreis berechnen wir direkt nach deiner Bestätigung.
+        </p>
+      </div>
+
+      <!-- Ankauf-Formular -->
+      <form id="buyback-form" class="max-w-4xl mx-auto space-y-5" novalidate>
+
+        <!-- Schritt 1 -->
+        <div class="rfx-card p-5 sm:p-7">
+          <div class="flex items-center gap-3 pb-4 mb-5 border-b border-[#25344d]">
+            <span class="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-500/45 text-indigo-300 flex items-center justify-center text-sm font-extrabold">1</span>
+            <h2 class="text-lg font-extrabold text-white">Gerät &amp; Ausstattung</h2>
+            <span class="ml-auto text-xs font-semibold text-slate-400 hidden sm:inline">Pflichtangaben</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label for="brand-select" class="block text-sm font-semibold text-slate-300 mb-1.5">Marke</label>
+              <select id="brand-select" class="rfx-input">
+                <option value="">Bitte auswählen...</option>
+              </select>
+            </div>
+            <div>
+              <label for="model-select" class="block text-sm font-semibold text-slate-300 mb-1.5">Modellreihe</label>
+              <select id="model-select" class="rfx-input" disabled>
+                <option value="">Bitte auswählen...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cpu-select" class="block text-sm font-semibold text-slate-300 mb-1.5">Prozessor-Klasse</label>
+              <select id="cpu-select" class="rfx-input">
+                <option value="">Bitte auswählen...</option>
+                <option value="entry">Office / Einsteiger (i3 / Ryzen 3)</option>
+                <option value="mid">Mittelklasse (i5 / Ryzen 5)</option>
+                <option value="high">Oberklasse (i7 / Ryzen 7 / Core Ultra 7)</option>
+                <option value="ultra">High-End (i9 / Ryzen 9 / Core Ultra 9)</option>
+                <option value="apple_m1">Apple M1 / M1 Pro / Max</option>
+                <option value="apple_m2">Apple M2 / M2 Pro / Max</option>
+                <option value="apple_m3">Apple M3 / M3 Pro / Max</option>
+              </select>
+            </div>
+            <div>
+              <label for="gpu-select" class="block text-sm font-semibold text-slate-300 mb-1.5">Grafikkarte</label>
+              <select id="gpu-select" class="rfx-input">
+                <option value="">Bitte auswählen...</option>
+                <option value="igpu">Integrierte Grafik (iGPU / Office)</option>
+                <option value="rtx3050">NVIDIA RTX 3050 / 3050 Ti</option>
+                <option value="rtx4050">NVIDIA RTX 4050</option>
+                <option value="rtx4060">NVIDIA RTX 4060</option>
+                <option value="rtx4070">NVIDIA RTX 4070</option>
+                <option value="rtx4080">NVIDIA RTX 4080</option>
+                <option value="apple_gpu">Apple Silicon GPU (M1 / M2 / M3)</option>
+              </select>
+            </div>
+            <div>
+              <label for="ram-select" class="block text-sm font-semibold text-slate-300 mb-1.5">Arbeitsspeicher (RAM)</label>
+              <select id="ram-select" class="rfx-input">
+                <option value="">Bitte auswählen...</option>
+                <option value="8">8 GB RAM</option>
+                <option value="16">16 GB RAM</option>
+                <option value="32">32 GB RAM</option>
+                <option value="64">64 GB RAM</option>
+              </select>
+            </div>
+            <div>
+              <label for="ssd-select" class="block text-sm font-semibold text-slate-300 mb-1.5">SSD-Speicher</label>
+              <select id="ssd-select" class="rfx-input">
+                <option value="">Bitte auswählen...</option>
+                <option value="256">256 GB SSD</option>
+                <option value="512">512 GB SSD</option>
+                <option value="1000">1 TB NVMe SSD</option>
+                <option value="2000">2 TB NVMe SSD</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schritt 2 -->
+        <div class="rfx-card p-5 sm:p-7">
+          <div class="flex items-center gap-3 pb-4 mb-5 border-b border-[#25344d]">
+            <span class="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-500/45 text-indigo-300 flex items-center justify-center text-sm font-extrabold">2</span>
+            <h2 class="text-lg font-extrabold text-white">Zustand &amp; Zubehör</h2>
+            <span class="ml-auto text-xs font-semibold text-slate-400 hidden sm:inline">Ehrliche Einschätzung</span>
+          </div>
+
+          <span class="block text-sm font-semibold text-slate-300 mb-3">Optischer &amp; technischer Zustand</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-6" id="condition-grid">
+            <label class="cond-card flex flex-col gap-1">
+              <input type="radio" name="condition" value="wie_neu" class="sr-only" />
+              <strong class="text-sm font-bold text-white">Wie neu</strong>
+              <span class="text-xs text-slate-400 leading-snug">Keine Spuren, optisch makellos.</span>
+            </label>
+            <label class="cond-card flex flex-col gap-1">
+              <input type="radio" name="condition" value="sehr_gut" class="sr-only" />
+              <strong class="text-sm font-bold text-white">Sehr gut</strong>
+              <span class="text-xs text-slate-400 leading-snug">Kaum sichtbare Spuren, top Technik.</span>
+            </label>
+            <label class="cond-card flex flex-col gap-1">
+              <input type="radio" name="condition" value="gut" class="sr-only" />
+              <strong class="text-sm font-bold text-white">Gut</strong>
+              <span class="text-xs text-slate-400 leading-snug">Normale leichte Gebrauchsspuren.</span>
+            </label>
+            <label class="cond-card flex flex-col gap-1">
+              <input type="radio" name="condition" value="stark_genutzt" class="sr-only" />
+              <strong class="text-sm font-bold text-white">Stark genutzt</strong>
+              <span class="text-xs text-slate-400 leading-snug">Deutliche Kratzer oder Dellen.</span>
+            </label>
+            <label class="cond-card flex flex-col gap-1">
+              <input type="radio" name="condition" value="defekt" class="sr-only" />
+              <strong class="text-sm font-bold text-white">Defekt</strong>
+              <span class="text-xs text-slate-400 leading-snug">Technische Mängel oder Schäden.</span>
+            </label>
+          </div>
+
+          <span class="block text-sm font-semibold text-slate-300 mb-3">Vorhandenes Zubehör</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="pill-card flex items-center gap-3">
+              <input type="checkbox" id="acc-charger" class="w-4 h-4 accent-[#10b981] rounded cursor-pointer" />
+              <span class="text-sm font-semibold text-white">Original-Netzteil</span>
+            </label>
+            <label class="pill-card flex items-center gap-3">
+              <input type="checkbox" id="acc-ovp" class="w-4 h-4 accent-[#10b981] rounded cursor-pointer" />
+              <span class="text-sm font-semibold text-white">Originalverpackung (OVP)</span>
+            </label>
+            <label class="pill-card flex items-center gap-3">
+              <input type="checkbox" id="acc-invoice" class="w-4 h-4 accent-[#10b981] rounded cursor-pointer" />
+              <span class="text-sm font-semibold text-white">Kaufrechnung vorhanden</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Schritt 3 -->
+        <div class="rfx-card p-5 sm:p-7">
+          <div class="flex items-center gap-3 pb-4 mb-5 border-b border-[#25344d]">
+            <span class="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-500/45 text-indigo-300 flex items-center justify-center text-sm font-extrabold">3</span>
+            <h2 class="text-lg font-extrabold text-white">Bemerkungen &amp; Angebotssicherung</h2>
+            <span class="ml-auto text-xs font-semibold text-slate-400 hidden sm:inline">Optional</span>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label for="buyback-notes" class="block text-sm font-semibold text-slate-300 mb-1.5">Bemerkungen &amp; Besonderheiten (optional)</label>
+              <textarea id="buyback-notes" rows="3" class="rfx-input" placeholder="z. B. Pixelfehler, kürzlich gereinigt, neue Wärmeleitpaste, Upgrade verbaut, Restgarantie oder kleine Kratzer…"></textarea>
+            </div>
+            <div>
+              <label for="buyback-email" class="block text-sm font-semibold text-slate-300 mb-1.5">E-Mail für Angebotssicherung (optional)</label>
+              <input type="email" id="buyback-email" class="rfx-input" placeholder="name@beispiel.de" />
+            </div>
+          </div>
+        </div>
+
+        <div id="buyback-error" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 px-4 py-3 text-sm font-semibold"></div>
+
+        <button type="submit" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#6366f1] to-[#4f46e5] hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-base shadow-xl shadow-indigo-500/30 transition-all">
+          Mein Ankaufspreis berechnen →
+        </button>
+      </form>
+
+      <!-- Lade-Animation -->
+      <div id="buyback-loading" class="hidden max-w-2xl mx-auto rfx-card p-14 text-center">
+        <div class="spinner mx-auto mb-5"></div>
+        <h2 class="text-xl font-extrabold text-white mb-1">Prüfe aktuelle Marktdaten…</h2>
+        <p class="text-sm text-slate-400">Wir ermitteln deinen persönlichen Ankaufspreis bei RefurbX.</p>
+      </div>
+
+      <!-- Angebotskarte -->
+      <div id="buyback-offer-card" class="hidden max-w-3xl mx-auto rounded-2xl bg-gradient-to-b from-[#111b2e] to-[#0b1322] border-2 border-emerald-500/55 p-7 sm:p-10 text-center shadow-2xl fade-up">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/35">
+          ✓ Bewertung abgeschlossen
+        </span>
+        <div class="text-xs font-bold uppercase tracking-widest text-slate-400 mt-4">Dein geschätzter Ankaufspreis</div>
+        <div id="offer-price" class="text-5xl sm:text-6xl font-black text-[#10b981] my-2 drop-shadow-[0_8px_24px_rgba(16,185,129,0.28)]">0 €</div>
+        <div id="offer-summary" class="text-sm sm:text-base font-medium text-white"></div>
+        <div id="offer-perk" class="hidden inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30">
+          ✓ Inkl. Zubehör-Vorteil
+        </div>
+
+        <div id="offer-note-box" class="hidden max-w-xl mx-auto mt-4 rounded-xl bg-[#070d19] border border-[#25344d] border-l-4 border-l-[#6366f1] px-4 py-3 text-left text-sm text-slate-300">
+          <strong class="text-indigo-300">Deine Bemerkung:</strong> <span id="offer-note-text"></span>
+        </div>
+
+        <div class="text-xs text-slate-400 mt-4">
+          Referenznummer: <strong id="offer-ref-code" class="text-white">RFX-00000</strong>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-7 text-left">
+          <div class="rounded-xl bg-[#070d19] border border-[#25344d] p-3.5 flex gap-2.5 text-xs text-slate-300">
+            <span class="text-emerald-400 font-black">✓</span>
+            <span>Kostenloser versicherter DHL-Versand</span>
+          </div>
+          <div class="rounded-xl bg-[#070d19] border border-[#25344d] p-3.5 flex gap-2.5 text-xs text-slate-300">
+            <span class="text-emerald-400 font-black">✓</span>
+            <span>Auszahlung per IBAN / Echtzeit-Überweisung</span>
+          </div>
+          <div class="rounded-xl bg-[#070d19] border border-[#25344d] p-3.5 flex gap-2.5 text-xs text-slate-300">
+            <span class="text-emerald-400 font-black">✓</span>
+            <span>Faire Prüfung &amp; transparente Abwicklung</span>
+          </div>
+        </div>
+
+        <div id="accept-error" class="hidden max-w-md mx-auto mb-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 px-4 py-2.5 text-xs font-semibold"></div>
+
+        <div class="max-w-md mx-auto flex flex-col gap-3">
+          <button type="button" id="accept-offer-btn" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#34d399] to-[#10b981] text-[#052e16] font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/25 hover:brightness-105 transition-all">
+            Angebot annehmen &amp; Auszahlung per IBAN sichern
+          </button>
+          <button type="button" id="edit-offer-btn" class="w-full py-3 px-5 rounded-xl border border-[#25344d] text-slate-300 hover:text-white hover:bg-[#162238] text-sm font-semibold transition-all">
+            ← Angaben ändern
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: REINIGUNG & COOLING ================= -->
+    <section id="view-service" class="hidden fade-up">
+      <div class="text-center max-w-2xl mx-auto mb-9">
+        <div class="flex flex-wrap justify-center gap-2.5 mb-4">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/35">
+            ✓ 12 Monate Gewährleistung auf Wartung
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-indigo-200 bg-indigo-500/15 border border-indigo-500/35">
+            Festpreise ohne versteckte Kosten
+          </span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-3">
+          Professionelle Laptop-Reinigung &amp; Cooling
+        </h1>
+        <p class="text-slate-400 text-base">
+          Schluss mit lauten Lüftern, Hitzestau und FPS-Drops – wir bringen deinen Laptop wieder auf Top-Niveau.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+        <div class="rfx-card p-6 flex flex-col">
+          <h3 class="text-lg font-extrabold text-white mb-1">Deep Clean</h3>
+          <div class="text-3xl font-black text-[#10b981] mb-4">54 € <span class="text-xs font-medium text-slate-400">Festpreis</span></div>
+          <ul class="space-y-2.5 text-sm text-slate-300 flex-1 mb-6">
+            <li class="flex gap-2"><span class="text-emerald-400 font-bold">✓</span> Innenreinigung von Lüftern &amp; Kühlrippen</li>
+            <li class="flex gap-2"><span class="text-emerald-400 font-bold">✓</span> Entfernung von Staubteppichen an den Auslässen</li>
+            <li class="flex gap-2"><span class="text-emerald-400 font-bold">✓</span> Gründliche Außenreinigung (Display &amp; Tastatur)</li>
+          </ul>
+          <button type="button" class="select-pkg-btn w-full py-3 rounded-xl border border-[#25344d] text-white font-bold text-sm hover:bg-[#162238] transition-all" data-pkg="Deep Clean (54 €)">
+            Paket auswählen
+          </button>
+        </div>
+
+        <div class="relative rfx-card p-6 flex flex-col border-2 border-[#6366f1] bg-gradient-to-b from-[#17233f] to-[#111b2e]">
+          <span class="absolute -top-3 right-5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider text-white bg-gradient-to-r from-[#6366f1] to-[#10b981]">
+            Bestseller
+          </span>
+          <h3 class="text-lg font-extrabold text-white mb-1">Cooling Pro</h3>
+          <div class="text-3xl font-black text-[#10b981] mb-4">79 € <span class="text-xs font-medium text-slate-400">Festpreis</span></div>
+          <ul class="space-y-2.5 text-sm text-slate-300 flex-1 mb-6">
+            <li class="flex gap-2"><span class="text-emerald-400 font-bold">✓</span> Komplettreinigung innen &amp; außen</li>
+            <li class="flex gap-2"><span class="text-emerald-400 font-bold">✓</span> Neue High-End-Wärmeleitpaste (Arctic MX-6)</li>
+            <li class="flex gap-2"><span class="text-emerald-400 font-bold">✓</span> Vorher/Nachher-Temperaturtest</li>
+            <li class="flex gap-2"><span class="text-emerald-400 font-bold">✓</span> 12 Monate Gewährleistung auf die Wartung</li>
+          </ul>
+          <button type="button" class="select-pkg-btn w-full py-3 rounded-xl bg-gradient-to-r from-[#6366f1] to-[#4f46e5] text-white font-bold text-sm shadow-lg shadow-indigo-500/25 hover:brightness-110 transition-all" data-pkg="Cooling Pro (79 €)">
+            Jetzt buchen
+          </button>
+        </div>
+
+        <div class="rfx-card p-6 flex flex-col">
+          <h3 class="text-lg font-extrabold text-white mb-1">Software Check</h3>
+          <div class="text-3xl font-black text-[#10b981] mb-4">39 € <span class="text-xs font-medium text-slate-400">Festpreis</span></div>
+          <ul class="space-y-2.5 text-sm text-slate-300 flex-1 mb-6">
+            <li class="flex gap-2"><span class="text-emerald-400 font-bold">✓</span> Windows-Bereinigung oder Neuinstallation</li>
+            <li class="flex gap-2"><span class="text-emerald-400 font-bold">✓</span> Aktuelle Treiber- &amp; BIOS-Updates</li>
+            <li class="flex gap-2"><span class="text-emerald-400 font-bold">✓</span> Ideal bei langsamem Systemstart</li>
+          </ul>
+          <button type="button" class="select-pkg-btn w-full py-3 rounded-xl border border-[#25344d] text-white font-bold text-sm hover:bg-[#162238] transition-all" data-pkg="Software Check (39 €)">
+            Paket auswählen
+          </button>
+        </div>
+      </div>
+
+      <div class="rfx-card p-6 sm:p-8 mb-8">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-2">Warum regelmäßige Wartung so wichtig ist</h2>
+        <p class="text-sm text-slate-400 mb-6">
+          Staubteppiche und ausgetrocknete Wärmeleitpaste sind die häufigsten Gründe für laute Lüfter, Thermal Throttling und vorzeitige Defekte.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="rounded-xl bg-[#0b1322] border border-[#25344d] p-4">
+            <div class="text-xl mb-2">⚡</div>
+            <h3 class="text-sm font-extrabold text-white mb-1">Volle Leistung &amp; FPS</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Kein Heruntertakten (Thermal Throttling) von CPU und GPU unter Last.</p>
+          </div>
+          <div class="rounded-xl bg-[#0b1322] border border-[#25344d] p-4">
+            <div class="text-xl mb-2">🤫</div>
+            <h3 class="text-sm font-extrabold text-white mb-1">Deutlich leiser</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Saubere Lüfter und frische Paste senken die Drehzahlen spürbar.</p>
+          </div>
+          <div class="rounded-xl bg-[#0b1322] border border-[#25344d] p-4">
+            <div class="text-xl mb-2">🛡️</div>
+            <h3 class="text-sm font-extrabold text-white mb-1">Längere Lebensdauer</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Weniger Hitzestress schont Mainboard, Grafikchip und Akku.</p>
+          </div>
+          <div class="rounded-xl bg-[#0b1322] border border-[#25344d] p-4">
+            <div class="text-xl mb-2">💶</div>
+            <h3 class="text-sm font-extrabold text-white mb-1">Höherer Wert</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Ein gepflegtes, kühles Gerät erzielt bessere Verkaufspreise.</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-[#25344d] bg-[#0b1322] mb-6">
+          <table class="w-full text-left text-sm min-w-[460px]">
+            <thead class="bg-[#162238] text-white">
+              <tr>
+                <th class="px-4 py-3 font-bold">Wartungsmaßnahme</th>
+                <th class="px-4 py-3 font-bold">Office-Laptops</th>
+                <th class="px-4 py-3 font-bold">Gaming-Laptops</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#25344d]">
+              <tr>
+                <td class="px-4 py-3 font-semibold text-white">Lüfter &amp; Kühlrippen reinigen (Staubteppich)</td>
+                <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">alle 12–18 Monate</span></td>
+                <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">alle 6–12 Monate</span></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-white">Wärmeleitpaste erneuern</td>
+                <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30">alle 3–4 Jahre</span></td>
+                <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30">alle 2–3 Jahre</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/35 border-l-4 border-l-amber-400 p-5">
+          <h3 class="text-sm font-extrabold text-amber-200 mb-3">Warnzeichen für Überhitzung &amp; Staubteppich</h3>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-amber-100/90">
+            <li class="flex items-start gap-2"><span class="text-amber-400 font-black">!</span> Lüfter drehen schon beim Surfen laut auf</li>
+            <li class="flex items-start gap-2"><span class="text-amber-400 font-black">!</span> Gehäuse oder Tastatur werden spürbar heiß</li>
+            <li class="flex items-start gap-2"><span class="text-amber-400 font-black">!</span> Spiele ruckeln oder FPS brechen plötzlich ein</li>
+            <li class="flex items-start gap-2"><span class="text-amber-400 font-black">!</span> Laptop schaltet sich unter Last unerwartet ab</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Service Buchungsformular -->
+      <div id="service-booking-card" class="rfx-card p-6 sm:p-8 max-w-4xl mx-auto">
+        <div class="flex items-center gap-3 pb-4 mb-5 border-b border-[#25344d]">
+          <span class="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/45 text-emerald-300 flex items-center justify-center text-sm font-extrabold">✓</span>
+          <h2 class="text-lg font-extrabold text-white">Service anfragen</h2>
+        </div>
+
+        <form id="service-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="srv-model" class="block text-sm font-semibold text-slate-300 mb-1.5">Marke &amp; Modell</label>
+              <input type="text" id="srv-model" required class="rfx-input" placeholder="z. B. Tulpar T7 V20.6 oder ASUS TUF A15" />
+            </div>
+            <div>
+              <label for="srv-package" class="block text-sm font-semibold text-slate-300 mb-1.5">Service-Paket</label>
+              <select id="srv-package" required class="rfx-input">
+                <option value="Deep Clean (54 €)">Deep Clean (54 €)</option>
+                <option value="Cooling Pro (79 €)" selected>Cooling Pro (79 €) – Bestseller</option>
+                <option value="Software Check (39 €)">Software Check (39 €)</option>
+              </select>
+            </div>
+            <div>
+              <label for="srv-name" class="block text-sm font-semibold text-slate-300 mb-1.5">Dein Name</label>
+              <input type="text" id="srv-name" required class="rfx-input" placeholder="Vor- und Nachname" />
+            </div>
+            <div>
+              <label for="srv-email" class="block text-sm font-semibold text-slate-300 mb-1.5">Deine E-Mail-Adresse</label>
+              <input type="email" id="srv-email" required class="rfx-input" placeholder="name@beispiel.de" />
+            </div>
+          </div>
+
+          <div>
+            <label for="srv-notes" class="block text-sm font-semibold text-slate-300 mb-1.5">Problembeschreibung (optional)</label>
+            <textarea id="srv-notes" rows="3" class="rfx-input" placeholder="z. B. Lüfter sehr laut, hohe Temperaturen beim Gaming…"></textarea>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <label class="flex items-start gap-3 text-sm text-slate-300 cursor-pointer">
+              <input type="checkbox" id="srv-backup" required class="w-4 h-4 mt-0.5 accent-[#10b981] cursor-pointer" />
+              <span><strong>Pflichtangabe:</strong> Ich bestätige, dass ich vorab eine vollständige Datensicherung (Backup) meiner wichtigen Daten erstellt habe.</span>
+            </label>
+            <label class="flex items-start gap-3 text-sm text-slate-300 cursor-pointer">
+              <input type="checkbox" id="srv-warranty" required class="w-4 h-4 mt-0.5 accent-[#10b981] cursor-pointer" />
+              <span>Mir ist bekannt, dass das Öffnen des Geräts je nach Hersteller die Herstellergarantie beeinflussen kann.</span>
+            </label>
+          </div>
+
+          <button type="submit" id="srv-submit-btn" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#34d399] to-[#10b981] text-[#052e16] font-extrabold text-base shadow-lg shadow-emerald-500/25 hover:brightness-105 transition-all">
+            Service-Anfrage absenden
+          </button>
+        </form>
+
+        <div id="service-success" class="hidden mt-5 rounded-xl bg-emerald-500/15 border border-emerald-500/45 p-4 text-sm text-emerald-100"></div>
+        <div id="service-error" class="hidden mt-5 rounded-xl bg-rose-500/15 border border-rose-500/45 p-4 text-sm text-rose-200"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER (OHNE PERSÖNLICHEN NAMEN) ================= -->
+  <footer class="border-t border-[#25344d]/80 py-8 text-center text-sm text-slate-400">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="font-bold text-slate-300 mb-3">© 2026 RefurbX</div>
+      <div class="flex flex-wrap justify-center gap-x-6 gap-y-2">
+        <button type="button" class="legal-btn hover:text-[#10b981] underline underline-offset-4 transition-colors" data-legal="impressum">Impressum</button>
+        <button type="button" class="legal-btn hover:text-[#10b981] underline underline-offset-4 transition-colors" data-legal="datenschutz">Datenschutz</button>
+        <button type="button" class="legal-btn hover:text-[#10b981] underline underline-offset-4 transition-colors" data-legal="agb">AGB</button>
+        <button type="button" class="legal-btn hover:text-[#10b981] underline underline-offset-4 transition-colors" data-legal="widerruf">Widerrufsbelehrung</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= BESTÄTIGUNGS-MODAL ================= -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-[#040812]/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="rfx-card max-w-md w-full p-7 text-center">
+      <div class="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/45 text-[#10b981] flex items-center justify-center text-2xl font-black mx-auto mb-4">✓</div>
+      <h2 id="confirm-title" class="text-xl font-extrabold text-white mb-2">Angebot angenommen &amp; gesendet!</h2>
+      <p class="text-sm text-slate-300">
+        Dein Ankaufspreis von <strong id="modal-price" class="text-[#10b981]">0 €</strong> wurde verbindlich vorgemerkt und an RefurbX übermittelt. Wir melden uns in Kürze mit dem kostenlosen DHL-Label.
+      </p>
+      <div id="modal-ref" class="inline-block my-4 px-5 py-2 rounded-xl bg-[#0b1322] border border-dashed border-[#10b981] text-[#10b981] font-extrabold tracking-wider">RFX-00000</div>
+      <button type="button" id="close-confirm-btn" class="w-full py-3 rounded-xl bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold text-sm transition-colors">
+        Verstanden
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= RECHTLICHES MODAL ================= -->
+  <div id="legal-modal" class="hidden fixed inset-0 z-50 bg-[#040812]/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+    <div class="rfx-card max-w-2xl w-full max-h-[85vh] flex flex-col p-6 sm:p-7 relative">
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-[#25344d]">
+        <h2 id="legal-title" class="text-xl font-extrabold text-[#10b981]">Rechtlicher Hinweis</h2>
+        <button type="button" id="close-legal-x" class="text-slate-400 hover:text-white text-2xl leading-none px-2" aria-label="Schließen">×</button>
+      </div>
+      <div id="legal-body" class="modal-scroll overflow-y-auto pr-2 text-sm text-slate-300 leading-relaxed space-y-3 mb-5"></div>
+      <button type="button" id="close-legal-btn" class="w-full py-3 rounded-xl bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold text-sm transition-colors">
+        Schließen
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const WEB3FORMS_KEY = '24c9f2b3-d256-4a5a-807b-4c45abba7f10';
+      const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
+
+      const BRAND_DATA = {
+        tulpar: {
+          label: 'Monster / Tulpar',
+          factor: 0.96,
+          models: [
+            { id: 't7_v20_6', name: 'Tulpar T7 V20.6', bonus: 25 },
+            { id: 't7_other', name: 'Tulpar T7 (sonstige)', bonus: 15 },
+            { id: 't5', name: 'Tulpar T5 Serie', bonus: 0 },
+            { id: 'abra', name: 'Abra A5 / A7 Serie', bonus: -25 }
+          ]
+        },
+        asus: {
+          label: 'ASUS',
+          factor: 1.03,
+          models: [
+            { id: 'tuf_a15', name: 'TUF Gaming A15', bonus: 15 },
+            { id: 'tuf_f15', name: 'TUF Gaming F15', bonus: 10 },
+            { id: 'rog_strix', name: 'ROG Strix (G15 / G16 / Scar)', bonus: 75 },
+            { id: 'rog_zephyrus', name: 'ROG Zephyrus (G14 / G16)', bonus: 90 },
+            { id: 'vivobook_pro', name: 'Vivobook Pro (15 / 16)', bonus: 0 }
+          ]
+        },
+        lenovo: {
+          label: 'Lenovo',
+          factor: 1.08,
+          models: [
+            { id: 'legion_5', name: 'Legion 5 / Legion 5 Pro', bonus: 65 },
+            { id: 'legion_7', name: 'Legion 7 / Legion Slim 7', bonus: 95 },
+            { id: 'loq', name: 'LOQ (15 / 16)', bonus: 10 },
+            { id: 'thinkpad', name: 'ThinkPad (T / X / P Serie)', bonus: 50 }
+          ]
+        },
+        apple: {
+          label: 'Apple',
+          factor: 1.22,
+          models: [
+            { id: 'mba_13_15', name: 'MacBook Air (13" / 15")', bonus: 55 },
+            { id: 'mbp_14', name: 'MacBook Pro 14"', bonus: 140 },
+            { id: 'mbp_16', name: 'MacBook Pro 16"', bonus: 180 },
+            { id: 'mbp_13', name: 'MacBook Pro 13"', bonus: 70 }
+          ]
+        },
+        hp: {
+          label: 'HP',
+          factor: 1.02,
+          models: [
+            { id: 'omen_16', name: 'Omen (15 / 16 / 17)', bonus: 40 },
+            { id: 'victus', name: 'Victus (15 / 16)', bonus: -5 },
+            { id: 'envy', name: 'Envy / Spectre', bonus: 30 },
+            { id: 'elitebook', name: 'EliteBook / Pavilion', bonus: -10 }
+          ]
+        },
+        dell: {
+          label: 'Dell / Alienware',
+          factor: 1.10,
+          models: [
+            { id: 'alienware_m', name: 'Alienware m15 / m16 / m18', bonus: 110 },
+            { id: 'dell_g15', name: 'Dell G15 / G16 Gaming', bonus: 10 },
+            { id: 'xps', name: 'XPS (13 / 15 / 17)', bonus: 75 }
+          ]
+        },
+        acer: {
+          label: 'Acer',
+          factor: 1.00,
+          models: [
+            { id: 'nitro_5', name: 'Nitro 5 / Nitro V 15', bonus: -5 },
+            { id: 'predator_helios', name: 'Predator Helios (300 / 16 / Neo)', bonus: 55 },
+            { id: 'swift_x', name: 'Swift X / Swift Go', bonus: 5 }
+          ]
+        },
+        msi: {
+          label: 'MSI',
+          factor: 1.04,
+          models: [
+            { id: 'katana', name: 'Katana (15 / 17)', bonus: 10 },
+            { id: 'thin', name: 'Thin (GF63 / A15)', bonus: -20 },
+            { id: 'pulse', name: 'Pulse (15 / 17)', bonus: 20 },
+            { id: 'raider', name: 'Raider (GE68 / GE78)', bonus: 85 },
+            { id: 'stealth', name: 'Stealth (14 / 16 / 17)', bonus: 80 }
+          ]
+        }
+      };
+
+      const GPU_BASE = {
+        igpu: 190,
+        rtx3050: 315,
+        rtx4050: 410,
+        rtx4060: 545,
+        rtx4070: 710,
+        rtx4080: 1020,
+        apple_gpu: 490
+      };
+      const CPU_ADD = {
+        entry: -55,
+        mid: -15,
+        high: 30,
+        ultra: 95,
+        apple_m1: 15,
+        apple_m2: 95,
+        apple_m3: 185
+      };
+      const RAM_ADD = { '8': -35, '16': 0, '32': 50, '64': 110 };
+      const SSD_ADD = { '256': -30, '512': 0, '1000': 35, '2000': 85 };
+      const COND_FACTOR = {
+        wie_neu: 1.06,
+        sehr_gut: 1.0,
+        gut: 0.87,
+        stark_genutzt: 0.70,
+        defekt: 0.42
+      };
+      const COND_LABELS = {
+        wie_neu: 'Wie neu',
+        sehr_gut: 'Sehr gut',
+        gut: 'Gut',
+        stark_genutzt: 'Stark genutzt',
+        defekt: 'Defekt'
+      };
+
+      const LEGAL_TEXTS = {
+        impressum: {
+          title: 'Impressum (§ 5 DDG)',
+          html: `
+            <p><strong>Angaben gemäß § 5 DDG (Digitale-Dienste-Gesetz):</strong><br>
+            RefurbX<br>
+            Inhaber: Mustafa Özteke<br>
+            Lessingstraße 6a<br>
+            68723 Oftersheim<br>
+            Deutschland</p>
+            <p><strong>Kontakt:</strong><br>
+            E-Mail: <a href="mailto:kontakt@refurbx.de" class="text-[#10b981] underline">kontakt@refurbx.de</a></p>
+            <p><strong>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:</strong><br>
+            Mustafa Özteke, Anschrift wie oben</p>
+            <p><strong>Umsatzsteuer:</strong><br>
+            Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).</p>
+            <p><strong>Verbraucherstreitbeilegung:</strong><br>
+            Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+          `
+        },
+        datenschutz: {
+          title: 'Datenschutzerklärung (DSGVO)',
+          html: `
+            <p><strong>1. Verantwortlicher</strong><br>
+            RefurbX (Inhaber: Mustafa Özteke)<br>
+            Lessingstraße 6a, 68723 Oftersheim, Deutschland<br>
+            E-Mail: <a href="mailto:kontakt@refurbx.de" class="text-[#10b981] underline">kontakt@refurbx.de</a></p>
+            <p><strong>2. Hosting (GitHub Pages)</strong><br>
+            Beim Aufruf dieser Website werden durch den Hosting-Anbieter (GitHub Inc., USA) technisch notwendige Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt, Browser-Typ) verarbeitet, um Auslieferung und Sicherheit zu gewährleisten (Art. 6 Abs. 1 lit. f DSGVO).</p>
+            <p><strong>3. Formulare, Ankauf-Anfragen &amp; IBAN</strong><br>
+            Angaben aus den Formularen (Gerätedaten, Zustand, Bemerkungen, Kontaktdaten sowie im Auszahlungsfall IBAN und Kontoinhaber) werden ausschließlich zur Angebotserstellung, Vertragsdurchführung und Auszahlung verarbeitet (Art. 6 Abs. 1 lit. b DSGVO).</p>
+            <p><strong>4. Sicherheitsprüfung</strong><br>
+            Zur Eigentumsprüfung, Betrugsprävention und Schadensdokumentation können Seriennummern sowie Eingangs-/Ausgangsfotos des Geräts erfasst werden (Art. 6 Abs. 1 lit. f DSGVO).</p>
+            <p><strong>5. Speicherdauer &amp; Betroffenenrechte</strong><br>
+            Daten werden gelöscht, sobald sie nicht mehr benötigt werden und keine gesetzlichen Aufbewahrungsfristen entgegenstehen. Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO) sowie ein Beschwerderecht bei einer Aufsichtsbehörde (Art. 77 DSGVO).</p>
+          `
+        },
+        agb: {
+          title: 'Allgemeine Geschäftsbedingungen (AGB)',
+          html: `
+            <p><strong>§ 1 Geltungsbereich</strong><br>
+            Diese AGB gelten für alle Verträge zwischen RefurbX (vollständige Anbieterangaben siehe Impressum) und Kunden über den Ankauf gebrauchter Laptops sowie Reinigungs-, Wartungs- und Kühlungsservices.</p>
+            <p><strong>§ 2 Ankauf, Prüfung &amp; IBAN-Auszahlung</strong><br>
+            Der im Online-Rechner ermittelte Preis stellt eine unverbindliche Indikation vorbehaltlich der physischen Prüfung dar. Der Kunde versichert, uneingeschränkter Eigentümer des Geräts zu sein (keine Rechte Dritter oder Sperren). Bei Abweichungen unterbreitet RefurbX ein Gegenangebot. Die Auszahlung erfolgt nach Freigabe per IBAN / Echtzeit-Überweisung auf das Konto des Auftraggebers.</p>
+            <p><strong>§ 3 Service-Leistungen &amp; Backup-Pflicht</strong><br>
+            Reinigung und Wärmeleitpasten-Tausch erfolgen gemäß gewähltem Paket. Der Kunde ist verpflichtet, vor Übergabe oder Versand ein vollständiges Backup seiner Daten zu erstellen. Bei gravierenden Vorschäden (z. B. Flüssigkeitsschaden, defekter Akku) erfolgt vor Fortsetzung eine Rückmeldung.</p>
+            <p><strong>§ 4 Gewährleistung &amp; Haftung</strong><br>
+            Für Service-Leistungen gelten die gesetzlichen Mängelrechte. Verschleiß (z. B. Akkukapazität, normale Staubentwicklung) ist kein Mangel. Für Datenverluste durch fehlende Datensicherung haftet RefurbX nur bei Vorsatz oder grober Fahrlässigkeit.</p>
+            <p><strong>§ 5 Schlussbestimmungen</strong><br>
+            Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts.</p>
+          `
+        },
+        widerruf: {
+          title: 'Widerrufsbelehrung & Muster-Widerrufsformular',
+          html: `
+            <p><strong>Widerrufsrecht</strong><br>
+            Verbraucher haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Um dein Widerrufsrecht auszuüben, sende eine eindeutige Erklärung (z. B. per E-Mail) an:<br>
+            RefurbX (vollständige Anschrift siehe Impressum), E-Mail: <a href="mailto:kontakt@refurbx.de" class="text-[#10b981] underline">kontakt@refurbx.de</a></p>
+            <p><strong>Folgen des Widerrufs &amp; Wertersatz</strong><br>
+            Im Falle eines wirksamen Widerrufs sind beiderseits empfangene Leistungen zurückzugewähren. Bei Dienstleistungen gilt: Verlangst du, dass die Leistung vor Ablauf der Widerrufsfrist beginnt, ist ein angemessener Wertersatz für bereits erbrachte Leistungen zu zahlen; bei vollständiger Vertragserfüllung erlischt das Widerrufsrecht.</p>
+            <p><strong>Muster-Widerrufsformular</strong><br>
+            An RefurbX (vollständige Anschrift siehe Impressum), E-Mail: <a href="mailto:kontakt@refurbx.de" class="text-[#10b981] underline">kontakt@refurbx.de</a>:<br>
+            Hiermit widerrufe(n) ich/wir den von mir/uns abgeschlossenen Vertrag über folgendes Gerät / Paket: [Gerät/Paket], bestellt/eingegangen am: [Datum], Name &amp; Anschrift des Verbrauchers, Datum.</p>
+          `
+        }
+      };
+
+      const tabBuyback = document.getElementById('tab-buyback');
+      const tabService = document.getElementById('tab-service');
+      const viewBuyback = document.getElementById('view-buyback');
+      const viewService = document.getElementById('view-service');
+      const brandSelect = document.getElementById('brand-select');
+      const modelSelect = document.getElementById('model-select');
+      const buybackForm = document.getElementById('buyback-form');
+      const buybackError = document.getElementById('buyback-error');
+      const buybackLoading = document.getElementById('buyback-loading');
+      const buybackOfferCard = document.getElementById('buyback-offer-card');
+      const confirmModal = document.getElementById('confirm-modal');
+      const legalModal = document.getElementById('legal-modal');
+      const acceptOfferBtn = document.getElementById('accept-offer-btn');
+      const acceptError = document.getElementById('accept-error');
+
+      let currentOfferPrice = 0;
+      let currentRefCode = '';
+      let currentOfferDetails = {};
+
+      Object.keys(BRAND_DATA).forEach(function (key) {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = BRAND_DATA[key].label;
+        brandSelect.appendChild(opt);
+      });
+
+      brandSelect.addEventListener('change', function () {
+        const key = brandSelect.value;
+        modelSelect.innerHTML = '<option value="">Bitte auswählen...</option>';
+        if (!key || !BRAND_DATA[key]) {
+          modelSelect.disabled = true;
+          return;
+        }
+        BRAND_DATA[key].models.forEach(function (m) {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = m.name;
+          modelSelect.appendChild(opt);
+        });
+        modelSelect.disabled = false;
+      });
+
+      function switchTab(target) {
+        const isBuyback = target === 'buyback';
+        viewBuyback.classList.toggle('hidden', !isBuyback);
+        viewService.classList.toggle('hidden', isBuyback);
+
+        tabBuyback.className = isBuyback
+          ? 'px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-[#6366f1] text-white shadow-lg shadow-indigo-500/30'
+          : 'px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white';
+        tabService.className = !isBuyback
+          ? 'px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-[#6366f1] text-white shadow-lg shadow-indigo-500/30'
+          : 'px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      tabBuyback.addEventListener('click', function () { switchTab('buyback'); });
+      tabService.addEventListener('click', function () { switchTab('service'); });
+      document.getElementById('logo-btn').addEventListener('click', function () { switchTab('buyback'); });
+
+      const condCards = document.querySelectorAll('#condition-grid .cond-card');
+      condCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          condCards.forEach(function (c) { c.classList.remove('selected'); });
+          card.classList.add('selected');
+        });
+      });
+
+      document.querySelectorAll('.pill-card input[type="checkbox"]').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          cb.closest('.pill-card').classList.toggle('checked', cb.checked);
+        });
+      });
+
+      buybackForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        buybackError.classList.add('hidden');
+        acceptError.classList.add('hidden');
+
+        const brandKey = brandSelect.value;
+        const modelId = modelSelect.value;
+        const cpuSelect = document.getElementById('cpu-select');
+        const gpuSelect = document.getElementById('gpu-select');
+        const ramVal = document.getElementById('ram-select').value;
+        const ssdVal = document.getElementById('ssd-select').value;
+        const condInput = document.querySelector('input[name="condition"]:checked');
+
+        if (!brandKey || !modelId || !cpuSelect.value || !gpuSelect.value || !ramVal || !ssdVal || !condInput) {
+          buybackError.textContent = 'Bitte fülle in Schritt 1 & 2 alle Pflichtfelder (Marke, Modellreihe, Ausstattung und Zustand) aus.';
+          buybackError.classList.remove('hidden');
+          return;
+        }
+
+        const brandObj = BRAND_DATA[brandKey];
+        const modelObj = brandObj.models.find(function (m) { return m.id === modelId; });
+        const hasCharger = document.getElementById('acc-charger').checked;
+        const hasOvp = document.getElementById('acc-ovp').checked;
+        const hasInvoice = document.getElementById('acc-invoice').checked;
+        const notesText = document.getElementById('buyback-notes').value.trim();
+        const emailText = document.getElementById('buyback-email').value.trim();
+        const condKey = condInput.value;
+
+        let base = GPU_BASE[gpuSelect.value] + CPU_ADD[cpuSelect.value] + RAM_ADD[ramVal] + SSD_ADD[ssdVal] + (modelObj ? modelObj.bonus : 0);
+        base = base * brandObj.factor * COND_FACTOR[condKey];
+        if (!hasCharger) base -= 35;
+        if (hasOvp) base += 20;
+        if (hasInvoice) base += 15;
+
+        currentOfferPrice = Math.max(60, Math.round(base / 5) * 5);
+        currentRefCode = 'RFX-' + Math.floor(10000 + Math.random() * 89999);
+
+        const ssdLabel = ssdVal === '1000' ? '1 TB' : ssdVal === '2000' ? '2 TB' : ssdVal + ' GB';
+        const summary = brandObj.label + ' ' + modelObj.name + ' · ' + ramVal + ' GB RAM · ' + ssdLabel + ' SSD · Zustand: ' + COND_LABELS[condKey];
+
+        const zubehoerList = [];
+        if (hasCharger) zubehoerList.push('Original-Netzteil');
+        if (hasOvp) zubehoerList.push('OVP');
+        if (hasInvoice) zubehoerList.push('Kaufrechnung');
+
+        currentOfferDetails = {
+          referenz: currentRefCode,
+          preis: currentOfferPrice + ' EUR',
+          marke: brandObj.label,
+          modell: modelObj.name,
+          cpu: cpuSelect.options[cpuSelect.selectedIndex].text,
+          gpu: gpuSelect.options[gpuSelect.selectedIndex].text,
+          ram: ramVal + ' GB',
+          ssd: ssdLabel,
+          zustand: COND_LABELS[condKey],
+          zubehoer: zubehoerList.length ? zubehoerList.join(', ') : 'Kein Zubehör angegeben',
+          bemerkungen: notesText || 'Keine',
+          kunden_email: emailText || 'Nicht angegeben'
+        };
+
+        buybackForm.classList.add('hidden');
+        buybackOfferCard.classList.add('hidden');
+        buybackLoading.classList.remove('hidden');
+
+        setTimeout(function () {
+          buybackLoading.classList.add('hidden');
+          document.getElementById('offer-price').textContent = currentOfferPrice + ' €';
+          document.getElementById('offer-summary').textContent = summary;
+          document.getElementById('offer-ref-code').textContent = currentRefCode;
+          document.getElementById('offer-perk').classList.toggle('hidden', !(hasCharger || hasOvp || hasInvoice));
+
+          const noteBox = document.getElementById('offer-note-box');
+          if (notesText) {
+            document.getElementById('offer-note-text').textContent = notesText;
+            noteBox.classList.remove('hidden');
+          } else {
+            noteBox.classList.add('hidden');
+          }
+
+          buybackOfferCard.classList.remove('hidden');
+          buybackOfferCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 600);
+      });
+
+      document.getElementById('edit-offer-btn').addEventListener('click', function () {
+        buybackOfferCard.classList.add('hidden');
+        buybackForm.classList.remove('hidden');
+        buybackForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // Angebot annehmen -> Sendet E-Mail über Web3Forms
+      acceptOfferBtn.addEventListener('click', async function () {
+        acceptError.classList.add('hidden');
+        const originalText = acceptOfferBtn.textContent;
+        acceptOfferBtn.disabled = true;
+        acceptOfferBtn.textContent = 'Wird übermittelt…';
+
+        try {
+          const payload = {
+            access_key: WEB3FORMS_KEY,
+            subject: 'Neues Ankauf-Angebot: ' + currentRefCode + ' (' + currentOfferPrice + ' €)',
+            from_name: 'RefurbX Ankauf-Rechner',
+            Referenznummer: currentOfferDetails.referenz,
+            Ankaufspreis: currentOfferDetails.preis,
+            Marke: currentOfferDetails.marke,
+            Modell: currentOfferDetails.modell,
+            Prozessor: currentOfferDetails.cpu,
+            Grafikkarte: currentOfferDetails.gpu,
+            RAM: currentOfferDetails.ram,
+            SSD: currentOfferDetails.ssd,
+            Zustand: currentOfferDetails.zustand,
+            Zubehoer: currentOfferDetails.zubehoer,
+            Bemerkungen: currentOfferDetails.bemerkungen,
+            Kunden_Email: currentOfferDetails.kunden_email
+          };
+
+          const res = await fetch(WEB3FORMS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            document.getElementById('modal-price').textContent = currentOfferPrice + ' €';
+            document.getElementById('modal-ref').textContent = currentRefCode;
+            confirmModal.classList.remove('hidden');
+          } else {
+            throw new Error(data.message || 'Fehler beim Senden');
+          }
+        } catch (err) {
+          acceptError.textContent = 'Leider konnte das Angebot gerade nicht gesendet werden. Bitte versuche es erneut oder schreibe an kontakt@refurbx.de.';
+          acceptError.classList.remove('hidden');
+        } finally {
+          acceptOfferBtn.disabled = false;
+          acceptOfferBtn.textContent = originalText;
+        }
+      });
+
+      document.getElementById('close-confirm-btn').addEventListener('click', function () {
+        confirmModal.classList.add('hidden');
+      });
+
+      confirmModal.addEventListener('click', function (e) {
+        if (e.target === confirmModal) confirmModal.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.select-pkg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.getElementById('srv-package').value = btn.getAttribute('data-pkg');
+          document.getElementById('service-booking-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // Service-Buchungsformular -> Sendet E-Mail über Web3Forms
+      document.getElementById('service-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const form = e.target;
+        const submitBtn = document.getElementById('srv-submit-btn');
+        const successBox = document.getElementById('service-success');
+        const errorBox = document.getElementById('service-error');
+
+        successBox.classList.add('hidden');
+        errorBox.classList.add('hidden');
+
+        const model = document.getElementById('srv-model').value.trim();
+        const pkg = document.getElementById('srv-package').value;
+        const name = document.getElementById('srv-name').value.trim();
+        const email = document.getElementById('srv-email').value.trim();
+        const notes = document.getElementById('srv-notes').value.trim();
+        const ref = 'RFX-S-' + Math.floor(1000 + Math.random() * 8999);
+
+        const origText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Wird gesendet…';
+
+        try {
+          const payload = {
+            access_key: WEB3FORMS_KEY,
+            subject: 'Neue Service-Anfrage: ' + pkg + ' (' + ref + ')',
+            from_name: 'RefurbX Service-Formular',
+            Referenznummer: ref,
+            Paket: pkg,
+            Geraet: model,
+            Kundenname: name,
+            email: email,
+            Problembeschreibung: notes || 'Keine',
+            Backup_Bestaetigt: document.getElementById('srv-backup').checked ? 'Ja' : 'Nein',
+            Garantiehinweis_Akzeptiert: document.getElementById('srv-warranty').checked ? 'Ja' : 'Nein'
+          };
+
+          const res = await fetch(WEB3FORMS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            successBox.innerHTML = '<strong>✓ Anfrage erhalten (' + ref + ')!</strong> Vielen Dank, ' + name + '. Wir haben <strong>' + pkg + '</strong> für <strong>' + model + '</strong> vorgemerkt und melden uns per E-Mail.';
+            successBox.classList.remove('hidden');
+            form.reset();
+            document.getElementById('srv-package').value = pkg;
+          } else {
+            throw new Error(data.message || 'Fehler beim Senden');
+          }
+        } catch (err) {
+          errorBox.textContent = 'Leider konnte die Anfrage nicht gesendet werden. Bitte versuche es erneut oder schreibe direkt an kontakt@refurbx.de.';
+          errorBox.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origText;
+        }
+      });
+
+      document.querySelectorAll('.legal-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const info = LEGAL_TEXTS[btn.getAttribute('data-legal')];
+          if (!info) return;
+          document.getElementById('legal-title').textContent = info.title;
+          document.getElementById('legal-body').innerHTML = info.html;
+          legalModal.classList.remove('hidden');
+        });
+      });
+
+      function closeLegal() { legalModal.classList.add('hidden'); }
+      document.getElementById('close-legal-btn').addEventListener('click', closeLegal);
+      document.getElementById('close-legal-x').addEventListener('click', closeLegal);
+      legalModal.addEventListener('click', function (e) {
+        if (e.target === legalModal) closeLegal();
+      });
+    })();
+  </script>
+</body>
+</html>
