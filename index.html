@@ -765,46 +765,47 @@
         }
       };
 
-      // GPU-MATRIX: marktWert = geschätzter Endverkaufspreis in Euro (sehr guter Zustand, Standardkonfiguration),
-      // koeff = Ankaufspreis-Faktor.
-      // Kalibrierung auf ca. 28 % Marge NACH Versand (~15 €), Reinigung + Wärmeleitpaste (~25 €)
-      // und Risiko/Retouren/Gewährleistung (~8 % des marktWerts) bei Zustand "sehr gut",
-      // typischem Markenfaktor (~1.07 Windows / 1.22 Apple) und üblicher Modell-/CPU-Konfiguration.
-      // Apple fällt niedriger aus, weil Markenfaktor 1.22 und die bestehenden CPU-/Modell-Boni den Payout erhöhen.
+      // GPU-MATRIX: marktWert = realistischer Endverkaufspreis in Euro (eBay-/Privatverkauf, sehr guter bis neuwertiger Zustand).
+      // koeff = Ankaufspreis-Faktor, angehoben auf wettbewerbsfähige Ankaufspreise (Beispielwerte des Betreibers).
+      // Reale Verkaufsdaten: RTX 4050 (ASUS TUF A15, 16 GB, 512 GB, wie neu) erzielte 700 € in einer Nacht, bis ~750 € möglich
+      // -> marktWert RTX 4050 = 750 €. Übrige Marktwerte entsprechend angehoben.
+      // Hinweis: Die frühere 28-%-Margen-Kalibrierung ist zugunsten attraktiver Ankaufspreise bewusst aufgegeben;
+      // der Margenpuffer nach Versand, Reinigung/Wärmeleitpaste und Risiko ist jetzt deutlich kleiner.
+      // Apple bleibt beim koeff niedriger, weil Markenfaktor 1.22 und die bestehenden CPU-/Modell-Boni den Payout erhöhen.
       const GPU_MATRIX = {
         // Integrierte Grafik
-        igpu:          { marktWert: 220,  koeff: 0.43 },
+        igpu:          { marktWert: 260,  koeff: 0.62 },
         // NVIDIA RTX 30-Serie
-        rtx3050:       { marktWert: 350,  koeff: 0.49 },
-        rtx3050ti:     { marktWert: 375,  koeff: 0.50 },
-        rtx3060:       { marktWert: 420,  koeff: 0.51 },
-        rtx3070:       { marktWert: 520,  koeff: 0.53 },
-        rtx3070ti:     { marktWert: 580,  koeff: 0.53 },
-        rtx3080:       { marktWert: 680,  koeff: 0.54 },
-        rtx3080ti:     { marktWert: 780,  koeff: 0.55 },
+        rtx3050:       { marktWert: 430,  koeff: 0.68 },
+        rtx3050ti:     { marktWert: 460,  koeff: 0.68 },
+        rtx3060:       { marktWert: 540,  koeff: 0.68 },
+        rtx3070:       { marktWert: 650,  koeff: 0.68 },
+        rtx3070ti:     { marktWert: 720,  koeff: 0.68 },
+        rtx3080:       { marktWert: 820,  koeff: 0.68 },
+        rtx3080ti:     { marktWert: 920,  koeff: 0.68 },
         // NVIDIA RTX 40-Serie
-        rtx4050:       { marktWert: 620,  koeff: 0.54 },
-        rtx4060:       { marktWert: 750,  koeff: 0.55 },
-        rtx4070:       { marktWert: 950,  koeff: 0.56 },
-        rtx4080:       { marktWert: 1250, koeff: 0.57 },
-        rtx4090:       { marktWert: 1700, koeff: 0.58 },
+        rtx4050:       { marktWert: 750,  koeff: 0.72 },
+        rtx4060:       { marktWert: 880,  koeff: 0.70 },
+        rtx4070:       { marktWert: 1080, koeff: 0.70 },
+        rtx4080:       { marktWert: 1400, koeff: 0.68 },
+        rtx4090:       { marktWert: 1850, koeff: 0.66 },
         // AMD Radeon RX 6000M / 7000M
-        rx6600m:       { marktWert: 400,  koeff: 0.50 },
-        rx6700m:       { marktWert: 490,  koeff: 0.52 },
-        rx6800m:       { marktWert: 610,  koeff: 0.54 },
-        rx7600m:       { marktWert: 560,  koeff: 0.53 },
-        rx7700s:       { marktWert: 680,  koeff: 0.54 },
-        rx7800m:       { marktWert: 900,  koeff: 0.56 },
+        rx6600m:       { marktWert: 500,  koeff: 0.68 },
+        rx6700m:       { marktWert: 600,  koeff: 0.68 },
+        rx6800m:       { marktWert: 720,  koeff: 0.68 },
+        rx7600m:       { marktWert: 680,  koeff: 0.70 },
+        rx7700s:       { marktWert: 800,  koeff: 0.70 },
+        rx7800m:       { marktWert: 1000, koeff: 0.68 },
         // Apple Silicon (marktWert = typischer Laptop-Endpreis des jeweiligen Chips)
-        apple_m1:      { marktWert: 560,  koeff: 0.36 },
-        apple_m1_pro:  { marktWert: 980,  koeff: 0.36 },
-        apple_m1_max:  { marktWert: 1350, koeff: 0.38 },
-        apple_m2:      { marktWert: 680,  koeff: 0.29 },
-        apple_m2_pro:  { marktWert: 1280, koeff: 0.35 },
-        apple_m2_max:  { marktWert: 1850, koeff: 0.38 },
-        apple_m3:      { marktWert: 880,  koeff: 0.26 },
-        apple_m3_pro:  { marktWert: 1550, koeff: 0.33 },
-        apple_m3_max:  { marktWert: 2500, koeff: 0.39 }
+        apple_m1:      { marktWert: 620,  koeff: 0.36 },
+        apple_m1_pro:  { marktWert: 1080, koeff: 0.36 },
+        apple_m1_max:  { marktWert: 1480, koeff: 0.38 },
+        apple_m2:      { marktWert: 760,  koeff: 0.29 },
+        apple_m2_pro:  { marktWert: 1400, koeff: 0.35 },
+        apple_m2_max:  { marktWert: 2000, koeff: 0.38 },
+        apple_m3:      { marktWert: 980,  koeff: 0.26 },
+        apple_m3_pro:  { marktWert: 1700, koeff: 0.33 },
+        apple_m3_max:  { marktWert: 2700, koeff: 0.39 }
       };
       const CPU_ADD = {
         entry: -55,
